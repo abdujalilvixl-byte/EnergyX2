@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>EnergyX Dashboard | Decentralized Grid</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            background-color: #131314;
+            color: #e5e2e3;
+            overflow-x: hidden;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(28, 27, 28, 0.6);
+            backdrop-filter: blur(20px);
+        }
+        .energy-glow {
+            text-shadow: 0 0 20px rgba(20, 241, 149, 0.4);
+        }
+        .mesh-gradient {
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(20, 241, 149, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(0, 227, 139, 0.03) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(20, 241, 149, 0.02) 0px, transparent 50%);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary-container": "#14f195",
+                        "on-tertiary-fixed": "#1b1c1c",
+                        "error": "#ffb4ab",
+                        "on-primary-fixed": "#002110",
+                        "on-error-container": "#ffdad6",
+                        "on-secondary": "#303030",
+                        "secondary": "#c8c6c5",
+                        "inverse-on-surface": "#313031",
+                        "on-primary": "#00391f",
+                        "inverse-primary": "#006d40",
+                        "surface-container-low": "#1c1b1c",
+                        "secondary-fixed": "#e5e2e1",
+                        "surface-bright": "#3a393a",
+                        "secondary-fixed-dim": "#c8c6c5",
+                        "primary": "#bbffd1",
+                        "on-primary-fixed-variant": "#00522f",
+                        "surface-dim": "#131314",
+                        "on-secondary-fixed-variant": "#474746",
+                        "surface-container-lowest": "#0e0e0f",
+                        "on-secondary-container": "#b7b5b4",
+                        "error-container": "#93000a",
+                        "on-secondary-fixed": "#1b1b1c",
+                        "surface-container": "#201f20",
+                        "inverse-surface": "#e5e2e3",
+                        "on-primary-container": "#00693d",
+                        "outline": "#849587",
+                        "surface-variant": "#353436",
+                        "on-tertiary": "#303030",
+                        "surface": "#131314",
+                        "on-error": "#690005",
+                        "on-surface": "#e5e2e3",
+                        "surface-tint": "#00e38b",
+                        "on-surface-variant": "#bacbbc",
+                        "surface-container-high": "#2a2a2b",
+                        "outline-variant": "#3b4a3f",
+                        "tertiary-fixed": "#e4e2e1",
+                        "surface-container-highest": "#353436",
+                        "on-background": "#e5e2e3",
+                        "on-tertiary-container": "#5b5b5b",
+                        "background": "#131314",
+                        "secondary-container": "#474746",
+                        "primary-fixed-dim": "#00e38b",
+                        "on-tertiary-fixed-variant": "#474747",
+                        "tertiary-fixed-dim": "#c8c6c6",
+                        "tertiary-container": "#d5d3d2",
+                        "tertiary": "#f2efef",
+                        "primary-fixed": "#56ffa8"
+                    },
+                    fontFamily: {
+                        "headline": ["Space Grotesk"],
+                        "body": ["Manrope"],
+                        "label": ["Manrope"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-body selection:bg-primary-container selection:text-on-primary-fixed">
+<!-- Top Navigation Bar -->
+<nav class="fixed top-0 w-full z-50 bg-[#131314]/80 backdrop-blur-xl flex justify-between items-center px-8 h-20 w-full shadow-[0_0_20px_rgba(20,241,149,0.15)]">
+<div class="flex items-center gap-2">
+<span class="text-2xl font-bold tracking-tighter text-[#14F195] font-headline">EnergyX</span>
+</div>
+<div class="flex items-center gap-8">
+<div class="hidden md:flex gap-6 font-headline tracking-tighter text-sm uppercase">
+<a class="text-[#14F195] border-b-2 border-[#14F195] pb-1" href="#">Network</a>
+<a class="text-slate-400 hover:text-white transition-colors" href="#">Resources</a>
+<a class="text-slate-400 hover:text-white transition-colors" href="#">Governance</a>
+</div>
+<div class="flex items-center gap-3 flex-wrap justify-end" id="sol-wallet-root">
+<div class="hidden md:flex flex-col items-end gap-0.5" id="sol-wallet-meta">
+<span class="hidden text-[10px] uppercase tracking-widest text-slate-500 font-headline" id="sol-wallet-network">Devnet</span>
+<span class="hidden font-mono text-xs text-primary-container max-w-[min(200px,40vw)] truncate" id="sol-wallet-address" title=""></span>
+<span class="hidden text-[11px] text-slate-400 font-mono" id="sol-wallet-balance-nav"></span>
+</div>
+<button type="button" id="sol-wallet-btn" class="bg-[#14f195] hover:shadow-[0_0_20px_rgba(20,241,149,0.3)] transition-all duration-300 text-on-primary-fixed font-headline font-bold px-6 py-2 rounded-lg scale-95 active:scale-90">
+                Connect Wallet
+            </button>
+</div>
+</div>
+</nav>
+<!-- Side Navigation Bar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-[#0e0e0f] flex flex-col py-8 gap-6 z-40 hidden md:flex">
+<div class="px-8 mt-20">
+<h2 class="text-xl font-black text-[#14F195] font-headline">EnergyX</h2>
+<p class="text-xs text-slate-500 font-medium">Decentralized Grid</p>
+</div>
+<nav class="flex flex-col gap-1 mt-8">
+<a class="flex items-center gap-4 px-8 py-4 text-[#14F195] font-bold border-r-4 border-[#14F195] bg-[#1c1b1c]/30 font-body" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<a class="flex items-center gap-4 px-8 py-4 text-slate-500 hover:text-slate-200 hover:bg-[#1c1b1c] transition-all font-body" href="#">
+<span class="material-symbols-outlined">storefront</span>
+                Marketplace
+            </a>
+<a class="flex items-center gap-4 px-8 py-4 text-slate-500 hover:text-slate-200 hover:bg-[#1c1b1c] transition-all font-body" href="#">
+<span class="material-symbols-outlined">inventory_2</span>
+                Inventory
+            </a>
+<a class="flex items-center gap-4 px-8 py-4 text-slate-500 hover:text-slate-200 hover:bg-[#1c1b1c] transition-all font-body" href="#">
+<span class="material-symbols-outlined">analytics</span>
+                Analytics
+            </a>
+</nav>
+<div class="mt-auto px-6">
+<button class="w-full py-4 bg-[#1c1b1c] hover:bg-[#2a2a2b] border border-outline-variant/15 text-[#14F195] font-headline font-bold rounded-xl transition-all duration-300">
+                Mint Node
+            </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="md:ml-64 pt-28 px-8 min-h-screen mesh-gradient">
+<div class="max-w-6xl mx-auto pb-20">
+<!-- Header Section -->
+<header class="mb-12">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div>
+<h1 class="text-4xl md:text-5xl font-bold font-headline tracking-tighter mb-2">System Overview</h1>
+<p class="text-on-surface-variant font-body">Grid Status: <span class="text-primary-container font-bold">Operational</span> • Node #8291-X</p>
+</div>
+<div class="flex gap-2 bg-surface-container-lowest p-1 rounded-xl border border-outline-variant/10">
+<button class="px-4 py-2 bg-surface-container-high rounded-lg text-xs font-bold uppercase tracking-widest">Real-time</button>
+<button class="px-4 py-2 text-slate-500 text-xs font-bold uppercase tracking-widest hover:text-white transition-colors">Historical</button>
+</div>
+</div>
+</header>
+<!-- Top Grid: Hero & Stats -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+<!-- Main Energy Card (Large) -->
+<div class="lg:col-span-2 relative group overflow-hidden rounded-xl bg-surface-container-high p-8 shadow-2xl border border-outline-variant/10 transition-all duration-500 hover:border-primary-container/30">
+<div class="absolute -right-20 -top-20 w-64 h-64 bg-primary-container/10 rounded-full blur-[80px] group-hover:bg-primary-container/20 transition-all duration-700"></div>
+<div class="relative z-10 flex flex-col h-full justify-between">
+<div>
+<div class="flex items-center gap-2 mb-8">
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-sm font-headline uppercase tracking-[0.2em] font-bold text-on-surface-variant">Available Capacity</span>
+</div>
+<div class="flex items-baseline gap-4 mb-2">
+<span class="text-8xl font-headline font-black tracking-tighter energy-glow text-primary-container">25</span>
+<span class="text-4xl font-headline font-bold tracking-tighter text-on-surface">ENERGY</span>
+</div>
+<p class="text-on-surface-variant max-w-sm">Current decentralized grid contribution. Energy generation is performing at 98.2% efficiency relative to peak solar output.</p>
+</div>
+<div class="mt-12 flex flex-wrap gap-4">
+<button class="flex items-center gap-2 px-8 py-4 bg-gradient-to-br from-primary-container to-primary-fixed-dim text-on-primary-fixed font-headline font-bold rounded-lg hover:shadow-[0_0_30px_rgba(20,241,149,0.3)] transition-all duration-300 scale-100 active:scale-95">
+<span class="material-symbols-outlined">add_circle</span>
+                                Generate Energy (+10)
+                            </button>
+<button class="flex items-center gap-2 px-8 py-4 bg-surface-container-highest border border-outline-variant/20 hover:border-primary-container/40 text-on-surface font-headline font-bold rounded-lg transition-all duration-300">
+<span class="material-symbols-outlined">shopping_cart</span>
+                                Buy Energy
+                            </button>
+<button class="flex items-center gap-2 px-8 py-4 bg-surface-container-highest border border-outline-variant/20 hover:border-primary-container/40 text-on-surface font-headline font-bold rounded-lg transition-all duration-300">
+<span class="material-symbols-outlined">offline_bolt</span>
+                                Use Energy
+                            </button>
+</div>
+</div>
+</div>
+<!-- Secondary Visual Card -->
+<div class="rounded-xl bg-surface-container-low overflow-hidden relative border border-outline-variant/10 flex flex-col">
+<img class="w-full h-48 object-cover opacity-50 grayscale hover:grayscale-0 transition-all duration-700" data-alt="Cyberpunk high-tech energy grid visualization with glowing green lines and data points on a dark architectural background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCV-CehhwCg29G5f55nhJccsuEYiORMT7Lxs755-HGh5zeRb7cpmDQz3Nf75Wet5P5CQ9M9KWV-XYxjLMgxuzMWCXD5Lg522htDXn27dr4ez47pOzC1KYr8-nfoAMrJQaqqeUcR_Rsuz4xOjoSZ50CYsnbMSMDLGs5uwGTvcrHrkd_P401xPcUtNRiEfIYRU8PK9ug935pIxada-nevUmnINJqY_bRzF8e4w7IN3mA48YB0rEiCUMZ95Ctfww9L_tU0gyNS56j1ozTU"/>
+<div class="p-6">
+<h3 class="font-headline font-bold text-xl mb-4 tracking-tighter">Grid Visualization</h3>
+<div class="space-y-4">
+<div class="flex justify-between items-center text-sm">
+<span class="text-slate-500">Node Latency</span>
+<span class="text-primary-container font-mono">14ms</span>
+</div>
+<div class="w-full bg-surface-container h-1 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full w-[85%] shadow-[0_0_8px_rgba(20,241,149,0.8)]"></div>
+</div>
+<div class="flex justify-between items-center text-sm">
+<span class="text-slate-500">Security Protocol</span>
+<span class="text-white font-mono uppercase tracking-tighter">Encrypted (AES-256)</span>
+</div>
+<div class="flex justify-between items-center text-sm">
+<span class="text-slate-500">Market Price</span>
+<span class="text-white font-mono">$0.042 / KWh</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Bottom Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+<!-- Performance Card -->
+<div class="col-span-1 lg:col-span-2 rounded-xl bg-surface-container-high p-6 border border-outline-variant/10">
+<div class="flex justify-between items-center mb-6">
+<h3 class="font-headline font-bold tracking-tighter">Efficiency Matrix</h3>
+<span class="material-symbols-outlined text-primary-container">trending_up</span>
+</div>
+<div class="flex items-center gap-8 h-32">
+<div class="flex-1 flex flex-col justify-end gap-1 h-full">
+<div class="bg-surface-container-highest w-full h-[40%] rounded-sm"></div>
+<div class="bg-surface-container-highest w-full h-[60%] rounded-sm"></div>
+<div class="bg-primary-container w-full h-[90%] rounded-sm"></div>
+<div class="bg-primary-container w-full h-[75%] rounded-sm"></div>
+<div class="bg-surface-container-highest w-full h-[55%] rounded-sm"></div>
+<div class="bg-surface-container-highest w-full h-[65%] rounded-sm"></div>
+<div class="bg-primary-container w-full h-[100%] rounded-sm shadow-[0_0_15px_rgba(20,241,149,0.3)]"></div>
+</div>
+<div class="text-right">
+<p class="text-4xl font-headline font-bold tracking-tighter">98.2<span class="text-lg text-slate-500">%</span></p>
+<p class="text-xs uppercase tracking-widest text-slate-500">Peak Performance</p>
+</div>
+</div>
+</div>
+<!-- Wallet Snapshot -->
+<div class="rounded-xl bg-surface-container-low p-6 border border-outline-variant/10 flex flex-col justify-between">
+<div>
+<p class="text-xs uppercase tracking-[0.2em] text-slate-500 font-bold mb-4">Yield Balance</p>
+<h4 class="text-2xl font-headline font-bold tracking-tighter text-white"><span id="yield-sol-display">—</span> <span class="text-slate-500 text-lg">SOL</span></h4>
+<p class="text-sm text-primary-container font-mono" id="yield-sol-hint">Connect a wallet to load balance</p>
+</div>
+<button class="w-full mt-4 py-2 text-xs font-bold uppercase tracking-widest border border-outline-variant/10 rounded hover:bg-surface-container-highest transition-all">Withdraw</button>
+</div>
+<!-- Grid Load -->
+<div class="rounded-xl bg-surface-container-low p-6 border border-outline-variant/10 flex flex-col justify-between">
+<div>
+<p class="text-xs uppercase tracking-[0.2em] text-slate-500 font-bold mb-4">Active Nodes</p>
+<h4 class="text-2xl font-headline font-bold tracking-tighter text-white">12,402</h4>
+<p class="text-sm text-slate-400">Global Connectivity</p>
+</div>
+<div class="flex -space-x-2 mt-4 overflow-hidden">
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface" data-alt="Portrait of a diverse energy network participant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1yVQMmESWbeAU9eNynAOIuJI3-ZvAgXaVHFKbcUXiKSNDFyqhw7GyDZjxyS05gqO2Yd5TrGaUNaanjJzClEFY6S-vSX6zDbDufmNe_iMN8CR8ULSuksoIxsHrqYlJtST2P9A_va8ZGli1_0yjfc5MKNNxqN_R4hGrbGJ-wfk3sHZkkn37D-6YW9vOJd_Y_Q6BFpTKzN28ahWWgaGdGfOSjLGjS1j7lVba9_xmCH2t_AxiV0Ky2eP8gVuXg4qS4kPAfVzpMXQPW8oG"/>
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface" data-alt="Portrait of a technical specialist user" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0NRyRWJwh0SxU83-gv7qmfIjRk7c1oybnSqpx4ZDe4iUb2qt5sik-ACU6HJlSjjgEihNhP8xggledI0vWoAU3QJxGX-hV3QcF87h-iturOvK0dozZuLw2T23vWsRiv3sylAuPGrbriQh58cM85W7qWkJvojQUMK8p1Tt-du_6iU88e6sBZKeQ6deCC8P7tTyQO53Q1np54jVVKHvq4jwFKi2Tp14ePKjA52AVdSuZ-vbiMnCdnZUfX9GHitvJBwWIZNhpCcWCNtNp"/>
+<img class="inline-block h-8 w-8 rounded-full ring-2 ring-surface" data-alt="Portrait of a female energy entrepreneur" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAWGUzbnpAALeb0NxN8LG66cgbsCx2C92_mPRs7hR6nX5LsmBX4Gnu0Y8eA0Zg-kjFPBOEpPCq-BnIyiNcJi8Js99wrYuAaZu5ExYAovutYppcuE_P-rBXAaBCuXk0frBY-nKYudXft811xY5GTitBKBCT5foosjmDP4PwV02N86H9XF4FZvI1I8TTI_DZbRdntUGZjBy8ENwSSC7fdkg0Ayu1DtTNeMxUaKEJMLhOZhOPJ3boITYRk8Ws-3eWwBLOpG8IB1V4T52e0"/>
+<div class="flex h-8 w-8 items-center justify-center rounded-full bg-surface-container-highest ring-2 ring-surface text-[10px] font-bold">+8k</div>
+</div>
+</div>
+</div>
+<!-- Transaction History Area (Editorial List style) -->
+<section class="mt-16">
+<h3 class="text-xl font-headline font-bold tracking-tighter mb-8 px-2">Activity Stream</h3>
+<div class="space-y-6">
+<div class="flex items-center justify-between p-6 rounded-xl bg-surface-container-low/40 hover:bg-surface-container-low transition-all duration-300 group cursor-pointer">
+<div class="flex items-center gap-6">
+<div class="w-12 h-12 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined">bolt</span>
+</div>
+<div>
+<h4 class="font-bold font-headline tracking-tighter">Energy Generation Cycle Completed</h4>
+<p class="text-sm text-slate-500">Block #192,842,012 • 4 mins ago</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-primary-container font-bold font-headline">+1.24 NRGY</p>
+<p class="text-xs text-slate-500 uppercase tracking-widest">Successful</p>
+</div>
+</div>
+<div class="flex items-center justify-between p-6 rounded-xl bg-surface-container-low/40 hover:bg-surface-container-low transition-all duration-300 group cursor-pointer">
+<div class="flex items-center gap-6">
+<div class="w-12 h-12 rounded-lg bg-surface-container-highest flex items-center justify-center text-slate-400">
+<span class="material-symbols-outlined">sync_alt</span>
+</div>
+<div>
+<h4 class="font-bold font-headline tracking-tighter">Marketplace Trade: Sell Energy</h4>
+<p class="text-sm text-slate-500">Buyer: 0x8a...F2e1 • 2 hours ago</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-white font-bold font-headline">-5.00 NRGY</p>
+<p class="text-xs text-slate-500 uppercase tracking-widest">Confirmed</p>
+</div>
+</div>
+<div class="flex items-center justify-between p-6 rounded-xl bg-surface-container-low/40 hover:bg-surface-container-low transition-all duration-300 group cursor-pointer">
+<div class="flex items-center gap-6">
+<div class="w-12 h-12 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary-container">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+</div>
+<div>
+<h4 class="font-bold font-headline tracking-tighter">Yield Distribution</h4>
+<p class="text-sm text-slate-500">Governance Reward • 6 hours ago</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-primary-container font-bold font-headline">+0.04 SOL</p>
+<p class="text-xs text-slate-500 uppercase tracking-widest">Finalized</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer Component -->
+<footer class="w-full py-12 px-8 bg-[#0e0e0f] border-t border-[#3b4a3f]/15 flex flex-col md:flex-row justify-between items-center md:ml-64">
+<div class="mb-8 md:mb-0">
+<p class="font-body text-xs uppercase tracking-widest text-slate-600">© 2024 EnergyX Protocol. Empowering the decentralized grid.</p>
+</div>
+<div class="flex gap-8">
+<a class="font-body text-xs uppercase tracking-widest text-slate-600 hover:text-[#14F195] transition-colors" href="#">Whitepaper</a>
+<a class="font-body text-xs uppercase tracking-widest text-slate-600 hover:text-[#14F195] transition-colors" href="#">Governance</a>
+<a class="font-body text-xs uppercase tracking-widest text-slate-600 hover:text-[#14F195] transition-colors" href="#">Privacy</a>
+<a class="font-body text-xs uppercase tracking-widest text-slate-600 hover:text-[#14F195] transition-colors" href="#">Security</a>
+</div>
+</footer>
+<script type="module">
+import { Connection, LAMPORTS_PER_SOL } from 'https://esm.sh/@solana/web3.js@1.95.4';
+
+const RPC_MAINNET = 'https://api.mainnet-beta.solana.com';
+const RPC_DEVNET = 'https://api.devnet.solana.com';
+
+function getProvider() {
+  if (typeof window === 'undefined') return null;
+  if (window.solana?.isPhantom) return window.solana;
+  if (window.solflare?.isSolflare) return window.solflare;
+  if (window.solana) return window.solana;
+  return null;
+}
+
+function shortPk(pk) {
+  const s = pk?.toBase58?.() ?? pk?.toString?.() ?? String(pk);
+  if (s.length <= 12) return s;
+  return `${s.slice(0, 4)}…${s.slice(-4)}`;
+}
+
+const btn = document.getElementById('sol-wallet-btn');
+const addrEl = document.getElementById('sol-wallet-address');
+const balNav = document.getElementById('sol-wallet-balance-nav');
+const netEl = document.getElementById('sol-wallet-network');
+const yieldDisp = document.getElementById('yield-sol-display');
+const yieldHint = document.getElementById('yield-sol-hint');
+
+let connection = new Connection(RPC_DEVNET, 'confirmed');
+let currentCluster = 'devnet';
+let walletEventsAttached = false;
+
+function attachProviderEvents(provider) {
+  if (!provider?.on || walletEventsAttached) return;
+  walletEventsAttached = true;
+  provider.on('disconnect', () => setDisconnectedUI());
+  provider.on('accountChanged', (pk) => {
+    if (!pk) {
+      setDisconnectedUI();
+      return;
+    }
+    setConnectedUI(provider, pk);
+  });
+}
+
+function setRpc(cluster) {
+  currentCluster = cluster === 'mainnet-beta' ? 'mainnet-beta' : 'devnet';
+  if (cluster === 'mainnet-beta') {
+    connection = new Connection(RPC_MAINNET, 'confirmed');
+    if (netEl) netEl.textContent = 'Mainnet';
+  } else {
+    connection = new Connection(RPC_DEVNET, 'confirmed');
+    if (netEl) netEl.textContent = 'Devnet';
+  }
+}
+
+async function refreshBalance(publicKey) {
+  if (!publicKey) {
+    if (yieldDisp) yieldDisp.textContent = '—';
+    if (yieldHint) yieldHint.textContent = 'Connect a wallet to load devnet balance';
+    if (balNav) {
+      balNav.classList.add('hidden');
+      balNav.textContent = '';
+    }
+    return;
+  }
+  try {
+    const lamports = await connection.getBalance(publicKey);
+    const sol = lamports / LAMPORTS_PER_SOL;
+    const formatted = sol.toLocaleString(undefined, { maximumFractionDigits: 4 });
+    if (yieldDisp) yieldDisp.textContent = formatted;
+    if (yieldHint) yieldHint.textContent = `On-chain (${currentCluster})`;
+    if (balNav) {
+      balNav.textContent = `${formatted} SOL`;
+      balNav.classList.remove('hidden');
+    }
+  } catch {
+    if (yieldDisp) yieldDisp.textContent = '—';
+    if (yieldHint) yieldHint.textContent = 'RPC error — try again';
+    if (balNav) balNav.classList.add('hidden');
+  }
+}
+
+function setConnectedUI(provider, publicKey) {
+  if (addrEl) {
+    const full = publicKey.toBase58?.() ?? publicKey.toString();
+    addrEl.textContent = shortPk(publicKey);
+    addrEl.title = full;
+    addrEl.classList.remove('hidden');
+  }
+  if (netEl) netEl.classList.remove('hidden');
+  btn.textContent = 'Disconnect';
+  btn.classList.remove('bg-[#14f195]');
+  btn.classList.add('bg-surface-container-highest', 'border', 'border-outline-variant/30', 'text-on-surface');
+  refreshBalance(publicKey);
+}
+
+function setDisconnectedUI() {
+  if (addrEl) {
+    addrEl.textContent = '';
+    addrEl.title = '';
+    addrEl.classList.add('hidden');
+  }
+  if (netEl) netEl.classList.add('hidden');
+  if (balNav) {
+    balNav.textContent = '';
+    balNav.classList.add('hidden');
+  }
+  btn.textContent = 'Connect Wallet';
+  btn.classList.add('bg-[#14f195]');
+  btn.classList.remove('bg-surface-container-highest', 'border', 'border-outline-variant/30', 'text-on-surface');
+  refreshBalance(null);
+}
+
+async function connect() {
+  const provider = getProvider();
+  if (!provider) {
+    window.alert('Установите кошелёк Solana (например Phantom): https://phantom.app');
+    return;
+  }
+  try {
+    const resp = await provider.connect();
+    const pk = resp.publicKey ?? provider.publicKey;
+    setRpc('devnet');
+    attachProviderEvents(provider);
+    setConnectedUI(provider, pk);
+  } catch (e) {
+    if (e?.code === 4001) return;
+    console.error(e);
+    window.alert('Не удалось подключить кошелёк.');
+  }
+}
+
+async function disconnect() {
+  const provider = getProvider();
+  if (provider?.disconnect) {
+    try {
+      await provider.disconnect();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  setDisconnectedUI();
+}
+
+btn.addEventListener('click', async () => {
+  const provider = getProvider();
+  if (provider?.isConnected) {
+    await disconnect();
+    return;
+  }
+  await connect();
+});
+
+(async function init() {
+  const provider = getProvider();
+  if (!provider) return;
+  try {
+    if (provider.isConnected && provider.publicKey) {
+      attachProviderEvents(provider);
+      setConnectedUI(provider, provider.publicKey);
+      return;
+    }
+    await provider.connect({ onlyIfTrusted: true });
+    if (provider.publicKey) {
+      attachProviderEvents(provider);
+      setConnectedUI(provider, provider.publicKey);
+    }
+  } catch {
+    /* not previously authorized */
+  }
+})();
+</script>
+</body></html>
